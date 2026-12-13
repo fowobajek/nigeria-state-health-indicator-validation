@@ -1,0 +1,11 @@
+*
+!.gitignore
+!README.md
+!run.R
+!R/
+!R/*.R
+!stan/
+!stan/*.stan
+!figures.py
+!boundaries.R
+!check_workbook.py
