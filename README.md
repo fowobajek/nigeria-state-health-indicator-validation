@@ -12,7 +12,9 @@ Python 3 with openpyxl reads the manuscript’s Additional file 2. The sheet val
 python3 check_workbook.py "/path/to/Additional file 2.xlsx"
 ```
 
-This checks the denominators and graph dimensions, all 288 performance point estimates and 360 paired differences, nine conditional summaries from the 2,000 saved draws, 24 adjusted permutation probabilities, eight coverage summaries and the decision to withhold full-refit limits. It uses no respondent records. It does not reconstruct the full set of conditional replicates for the secondary indicators.
+This checks the denominators and graph dimensions, all 288 performance point estimates and 360 paired differences, nine conditional summaries from the 2,000 saved draws, 24 adjusted permutation probabilities, eight coverage summaries and the decision to withhold full-refit limits. It uses no respondent records. It also checks the 111 historical sampling covariance blocks, the 407 diagonal terms against the direct standard errors, and the 37 areas used in each period. It does not reconstruct the full set of conditional replicates for the secondary indicators.
+
+The Historical_covariance worksheet supplies the upper triangle of each historical sampling covariance on the empirical-logit scale. Use the same entry for the transposed pair. The two covariance columns distinguish the matrix computed from the 1,000 saved joint survey replicates from its numerical reconstruction after the eigenvalue check. The floor count applies to the whole block and was zero for each historical block. R/point.R exports these inputs from the in-memory estimate object. The Direct, Context and Adjacency worksheets contain the associated direct observations, predictors and graph. The original survey files are required to rebuild the underlying populations and resampling distributions.
 
 ## Reproduce the illustrations
 

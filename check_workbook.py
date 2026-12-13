@@ -80,3 +80,24 @@ for r in table('Coverage'):
  same(statistics.mean(float(x['log_score']) for x in g),r['mean_log_score'])
 print("Verified 288 estimates, 360 differences, nine conditional summaries, 24 adjusted p-values, eight coverage rows and the 186/200 refit decision.")
 
+
+# Check aggregate covariance keys and the diagonal against the archived SEs.
+direct={(x['state'],x['year'],x['outcome']):x for x in table('Direct') if x['year']!='2024'}
+assert len(direct)==407
+blocks=defaultdict(set)
+rows=table('Historical_covariance')
+assert len(rows)==962
+for x in rows:
+ s,y,i,j=[x[k] for k in ('state','year','row_indicator','column_indicator')]
+ assert (s,y,i) in direct and (s,y,j) in direct
+ assert (i,j) not in blocks[s,y]
+ blocks[s,y].add((i,j))
+ assert int(x['eigenvalues_floored'])==0
+ same(x['raw_covariance'],x['fitted_covariance'])
+ if i==j:
+  same(float(x['raw_covariance'])**.5,direct[s,y,i]['logit_se'])
+assert len(blocks)==111
+for (s,y),keyset in blocks.items():
+ names=['zero','stunting','nonfacility']+([] if y=='2008' else ['unmet'])
+ assert keyset=={(k,v) for l,k in enumerate(names) for v in names[l:]}
+print('Verified all 111 historical covariance blocks and 407 diagonal entries.')

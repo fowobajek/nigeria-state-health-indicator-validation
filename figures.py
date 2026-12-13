@@ -81,7 +81,7 @@ def diagram():
  txt(288,91,'Sampling errors held back with outcomes',8.2,False,muted)
  guide(134,99,134,115);guide(380,99,380,115)
  for x,w,cap,rows in [(1,267,'Estimate 2024 prevalence',['Spatial and nonspatial Bayesian models','2018 estimates carried forward','Three post hoc penalised regressions']),
-                     (278,W-279,'Construct the reference',['Use all 1,380 sampling units','in 74 state-by-residence strata.','Retain the indicator denominators.'])]:
+                     (278,W-279,'Survey frame and reference',['1,380 PSUs in 74 resampling strata','1,286 PSUs contributed children','with known first-dose status.'])]:
   box(x,119,w,74,light);txt(x+10,134,cap,9.3,True,dark)
   for i,t in enumerate(rows):txt(x+10,152+15*i,t,8.7)
  guide(134,194,134,209);guide(380,194,380,209)
@@ -99,7 +99,7 @@ def heat(val):
  def channel(k):return round(int(palette[i][k:k+2],16)*(1-f)+int(palette[i+1][k:k+2],16)*f)
  return '#'+''.join('%02x'%channel(k) for k in (1,3,5))
 def choropleth(name,vals):
- new(name,407)
+ new(name,425)
  pts=[pt for r in geo.values() for g in r['rings'] for pt in g]
  X,Y=zip(*pts); xmin,xmax=min(X),max(X);ymax=max(Y)
  # Positions are in units of one four-hundredth of the full map width.
@@ -149,7 +149,7 @@ def choropleth(name,vals):
    for q,r in zip(pts,pts[1:]):line(*q,*r,co,lw)
   dot(*pts[0],ink,1.8)
  for s,(x,y) in inside.items():
-  x,y=xy2((x,y));co=white if vals[s]!=None and vals[s]>.635 else '#102434'
+  x,y=xy2((x,y));co=white if vals[s]!=None and vals[s]>.708 else ('#000000' if vals[s]!=None and vals[s]>.625 else '#102434')
   txt(x,y-1,s,7.3,True,co,'c');txt(x,y+7.5,label(s),7.6,False,co,'c')
  for s,(a,x,y,r) in outside.items():
   x,y=xy2((x,y))
@@ -160,7 +160,9 @@ def choropleth(name,vals):
  for j in range(260): box(99+j,373,1.1,9,heat(j/259))
  for j in range(6):txt(99+j*52,393,20*j,7.8,False,ink,'c')
  box(393,373,13,9,heat(None));txt(413,381,'Missing',8)
- txt(4,404,'* Direct 95% survey interval wider than 20 percentage points',7.9,False,muted)
+ txt(4,404,'* The 2024 direct survey interval (95%) is wider than 20 percentage points',7.9,False,muted)
+ source={'Figure_2':'Direct estimate, 2024','Figure_S4':'Spatial estimate, 2024','Figure_S5':'Nonspatial estimate, 2024','Figure_S6':'2018 estimate carried forward to 2024'}[name]
+ txt(4,418,source,8.2,True,ink);txt(W-4,418,'Children aged 12–23 months    /    Nigeria DHS',8.1,False,muted,'r')
  fin()
 def comparison():
  new('Figure_3',514)

@@ -72,6 +72,7 @@ point <- function(inputs) {
   est <- area_estimates(d,frame=frame)
   stopifnot(nrow(est$direct)==555L)
   write_csv(est$direct,file.path(study,"Table_direct_estimates.csv"))
+  write_csv(historical_blocks(est),file.path(study,"historical_covariances.csv"))
   geo <- read_boundary(inputs$shape)
   sd <- stan_area_data(est,context,geo)
   stopifnot(sum(sd$adjacency)==174)
@@ -90,4 +91,37 @@ point <- function(inputs) {
   ref <- est$direct[year==2024 & outcome=="zero"]
   errors <- results[outcome=="zero",.(equal_state_MSE=mean((estimate-ref$prevalence[match(state,ref$state)])^2)),by=model]
   write_csv(errors,file.path(study,"Table_primary_error.csv"))
+}
+
+# Format historical measurement-error inputs from an existing area_estimates object.
+# This function draws no samples and fits no model. Upper triangles are sufficient.
+historical_blocks <- function(est) {
+  d <- as.data.frame(est$direct)
+  b <- est$replicates
+  stopifnot(nrow(d)==nrow(b), ncol(b)==1000L)
+  hist <- unique(d[d$year < 2024L,c("year","state")])
+  hist <- hist[order(hist$year,hist$state),]
+  stopifnot(nrow(hist)==111L)
+  number <- function(x) sprintf("%.17g",x)
+  out <- lapply(seq_len(nrow(hist)), function(i) {
+    ix <- which(d$year==hist$year[i] & d$state==hist$state[i])
+    label <- as.character(d$outcome[ix])
+    k <- length(ix)
+    expected <- c("zero","stunting","nonfacility","unmet")[seq_len(k)]
+    stopifnot(identical(label,expected),k==if(hist$year[i]==2008L) 3L else 4L)
+    raw <- cov(t(b[ix,,drop=FALSE]),use="pairwise.complete.obs")
+    ev <- eigen(raw,symmetric=TRUE)
+    fit <- ev$vectors %*% diag(pmax(ev$values,1e-6)) %*% t(ev$vectors)
+    stopifnot(all(is.finite(raw)),max(abs(sqrt(diag(raw))-d$logit_se[ix]))<1e-12,
+              min(eigen(fit,symmetric=TRUE,only.values=TRUE)$values)>0)
+    j <- which(upper.tri(raw,diag=TRUE),arr.ind=TRUE)
+    data.frame(year=hist$year[i],state=hist$state[i],row_indicator=label[j[,1]],
+               column_indicator=label[j[,2]],raw_covariance=number(raw[j]),
+               fitted_covariance=number(fit[j]),
+               eigenvalues_floored=sum(ev$values<1e-6),
+               stringsAsFactors=FALSE)
+  })
+  result <- do.call(rbind,out)
+  stopifnot(nrow(result)==962L)
+  result
 }
